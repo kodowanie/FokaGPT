@@ -171,14 +171,14 @@
             max-width: 768px;
             display: flex;
             flex-direction: column;
-            gap: 24px;
+            gap: 28px;
             padding-bottom: 30px;
         }
 
         .message {
             display: flex;
             gap: 16px;
-            line-height: 1.6;
+            line-height: 1.65;
             font-size: 16px;
         }
 
@@ -208,7 +208,114 @@
 
         .bot-content {
             padding-top: 4px;
+            width: 100%;
             max-width: calc(100% - 48px);
+        }
+
+        /* Stylizacja odpowiedzi ChatGPT (akapity, pogrubienia, listy) */
+        .final-answer p {
+            margin-bottom: 12px;
+        }
+
+        .final-answer p:last-child {
+            margin-bottom: 0;
+        }
+
+        .final-answer ul {
+            margin: 8px 0 14px 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .final-answer li strong, .final-answer p strong {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        /* Pasek ikon akcji pod odpowiedzią (ikony SVG jak w ChatGPT) */
+        .action-bar {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 10px;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .action-bar.visible {
+            opacity: 1;
+        }
+
+        .action-btn {
+            background: transparent;
+            border: none;
+            color: #9b9b9b;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .action-btn:hover {
+            background-color: #2f2f2f;
+            color: #ececec;
+        }
+
+        .action-btn.active {
+            color: #ececec;
+        }
+
+        .action-btn svg {
+            width: 17px;
+            height: 17px;
+        }
+
+        /* Dodatkowe sugerowane pytania na końcu odpowiedzi ChatGPT */
+        .followups-box {
+            margin-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .followups-box.visible {
+            opacity: 1;
+        }
+
+        .followup-chip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background-color: #282828;
+            border: 1px solid #383838;
+            color: #d1d1d1;
+            padding: 9px 14px;
+            border-radius: 12px;
+            font-size: 13.5px;
+            text-align: left;
+            cursor: pointer;
+            width: fit-content;
+            max-width: 100%;
+            transition: background 0.15s, border-color 0.15s, color 0.15s;
+        }
+
+        .followup-chip:hover {
+            background-color: #323232;
+            border-color: #4d4d4d;
+            color: #ffffff;
+        }
+
+        .followup-arrow {
+            color: #8e8ea0;
+            font-size: 14px;
+            flex-shrink: 0;
         }
 
         /* Animacja myślenia w stylu ChatGPT */
@@ -241,10 +348,30 @@
         .thought-done {
             font-size: 13px;
             color: #8e8ea0;
-            margin-bottom: 8px;
-            display: flex;
+            margin-bottom: 10px;
+            cursor: pointer;
+            user-select: none;
+            display: inline-flex;
             align-items: center;
             gap: 6px;
+        }
+
+        .thought-done:hover {
+            color: #ececec;
+        }
+
+        .thought-details {
+            display: none;
+            font-size: 13px;
+            color: #9b9b9b;
+            border-left: 2px solid #383838;
+            padding-left: 12px;
+            margin-bottom: 14px;
+            line-height: 1.5;
+        }
+
+        .thought-details.open {
+            display: block;
         }
 
         @keyframes chatgptPulse {
@@ -386,113 +513,69 @@
 
     <script>
         const sealFacts = [
-            "Świetne pytanie! Ale czy wiesz, że foki potrafią spać pod wodą, wynurzając się na powierzchnię po oddech bez wybudzania się ze snu?",
-            "Analizując Twoje zapytanie... Wąsy foki (wibrysy) są tak czułe, że potrafią wyczuć ślad przepływającej ryby nawet 35 sekund po tym, jak ona odpłynęła!",
-            "Z punktu widzenia logiki i danych: foki nie mają małżowin usznych (w przeciwieństwie do uchatek). Zamiast nich mają po prostu małe dziurki po bokach głowy, które zamykają się pod wodą.",
-            "To bardzo złożony temat. Najważniejsze jest jednak to, że młode foki szare rodzą się z białym futrem (lanugo), które nie jest wodoodporne – dlatego przez pierwsze tygodnie życia nie wchodzą do wody.",
-            "Oto gotowe rozwiązanie: foka pospolita potrafi wstrzymać oddech na około 30 minut i zanurkować na głębokość ponad 400 metrów. Jej tętno spada wtedy ze 100 do zaledwie 10 uderzeń na minutę!",
-            "Rozumiem, czego potrzebujesz. Wiesz, że mleko foki kapturowej ma aż 60% tłuszczu? Dzięki temu młode przybierają na wadze około 7 kilogramów dziennie i są karmione tylko przez 4 dni!",
-            "Przeanalizowałem to dogłębnie: kiedy foki odpoczywają na brzegu, często wyginają ciało w kształt tzw. „banana” (podnoszą jednocześnie głowę i tylne płetwy). Oznacza to, że są zrelaksowane i czują się bezpiecznie.",
-            "Odpowiadając precyzyjnie: foki potrafią spać na lądzie używając tylko jednej półkuli mózgu, podczas gdy druga czuwa i pilnuje, czy nie zbliża się drapieżnik.",
-            "Zanim przejdziemy dalej, warto odnotować kluczowy fakt: foki potrafią płakać, ale nie ze smutku. Nie mają kanalików łzowych odprowadzających łzy do nosa, więc łzy spływają im po pyszczku, chroniąc oczy przed słoną wodą.",
-            "Podsumowując Twój problem: na lądzie foki poruszają się jak wielkie gąsienice, podskakując na brzuchu, ponieważ ich tylne płetwy nie potrafią obracać się do przodu.",
-            "Z perspektywy eksperta: foki Weddella potrafią wydawać dźwięki przypominające efekty laserowe z Gwiezdnych Wojen, które słychać nawet przez gruby lód.",
-            "Oto najlepsze podejście do sprawy: nerpa bajkalska to jedyny gatunek foki na świecie, który żyje wyłącznie w wodzie słodkiej – w jeziorze Bajkał.",
-            "Warto spojrzeć na to z innej strony: słoń morski południowy to największa foka świata – dorosły samiec może ważyć nawet 4 tony i mierzyć blisko 6 metrów długości.",
-            "Po dokładnym przeliczeniu: najmniejszą foką świata jest nerpa obrączkowana (oraz bajkalska), która waży zaledwie około 50–70 kilogramów.",
-            "Kluczowy wniosek jest następujący: foki nie żują swojego jedzenia. Połykają małe ryby w całości, a większe rozrywają na kawałki i połykają bez gryzienia.",
-            "Rozwiązanie Twojego dylematu jest proste: nozdrza foki są domyślnie zamknięte. Foka musi użyć mięśni, żeby je otworzyć na powierzchni, a gdy się rozluźnia pod wodą, zamykają się automatycznie.",
-            "Zgodnie z najnowszymi danymi: foki potrafią pić wodę morską nie odwadniając się, ale większość potrzebnej wody pozyskują bezpośrednio ze zjadanych ryb.",
-            "To fascynujące zagadnienie! Czy wiesz, że foki lamparty są jedynymi fokami, które regularnie polują na inne foki oraz pingwiny?",
-            "Przechodząc do sedna: oczy foki są przystosowane do widzenia pod wodą, gdzie panuje mrok. Mają ogromne soczewki oraz specjalną warstwę odblaskową (tapetum lucidum) wzmacniającą światło.",
-            "Odpowiedź brzmi: foki mają wyjątkowo dużo krwi w stosunku do masy ciała (nawet 12–15%, podczas gdy u człowieka to ok. 7%), co pozwala im magazynować ogromne ilości tlenu.",
-            "Zastanowiłem się nad tym głęboko: w Bałtyku żyją naturalnie trzy gatunki fok – foka szara, foka pospolita oraz nerpa obrączkowana.",
-            "Najlepsza praktyka w tym przypadku: foka szara (Halichoerus grypus) w dosłownym tłumaczeniu z greki oznacza „morską świnię o haczykowatym nosie”.",
-            "Jeśli spojrzysz na wykresy: słoń morski potrafi zanurkować na głębokość ponad 2000 metrów i wytrzymać pod wodą aż 2 godziny na jednym wdechu!",
-            "Oto co musisz wiedzieć: foki magazynują tlen nie w płucach (które opróżniają przed głębokim nurkowaniem, by uniknąć choroby dekompresyjnej), lecz we krwi i mięśniach.",
-            "Wracając do Twojego pytania: mięśnie foki mają tak dużo mioglobiny (białka wiążącego tlen), że ich mięso jest niemal czarne.",
-            "Analiza wykazała, że foki kapturowe mają na nosie elastyczny worek, który samce potrafią nadmuchać jak wielki, czerwony balon, aby zaimponować samicom.",
-            "To przypomina mi ważną zasadę: foki nie potrafią cofać się na lądzie – poruszają się wyłącznie do przodu, pełzając po piasku lub lodzie.",
-            "Z perspektywy architektonicznej: foki obrączkowane budują pod śniegiem na lodzie specjalne jamy oddechowe i legowiska, aby chronić młode przed niedźwiedziami polarnymi.",
-            "Krótko mówiąc: foki utrzymują przeręble w lodzie otwarte przez całą zimę, nieustannie drapiąc krawędzie lodu swoimi pazurami.",
-            "Należy pamiętać o jednym: przednie płetwy foki mają 5 palców zakończonych mocnymi pazurami, które służą im do drapania się, czyszczenia futra i wspinania na śliskie skały.",
-            "W świetle aktualnych badań: foka krabojad wcale nie je krabów – jej głównym przysmakiem jest kryl antarktyczny, który odcedza z wody za pomocą specjalnie pofałdowanych zębów.",
-            "To bardzo interesujący przypadek: foka krabojad jest najliczniejszym dużym ssakiem na Ziemi (poza ludźmi) – jej populację szacuje się na około 15 milionów osobników.",
-            "Rozkładając to na czynniki pierwsze: foki pospolite w niewoli potrafią nauczyć się naśladować ludzką mowę – słynna foka Hoover z Bostonu mówiła z wyraźnym akcentem z Nowej Anglii!",
-            "Z punktu widzenia optymalizacji: opływowy kształt ciała foki sprawia, że stawia ona w wodzie minimalny opór, porównywalny z nowoczesnymi okrętami podwodnymi.",
-            "Oto najważniejszy punkt: gruba warstwa tłuszczu pod skórą foki (tzw. blubber) może mieć nawet 10 cm grubości i stanowi zarówno izolację termiczną, jak i magazyn energii.",
-            "Nie ma wątpliwości, że foki regularnie zrzucają sierść raz w roku (tzw. linienie). W tym czasie spędzają dużo czasu na lądzie, bo ich skóra musi być cieplejsza, by wyrosło nowe futro.",
-            "Warto dodać na marginesie: foki potrafią pływać do góry brzuchem i często robią to podczas zabawy lub polowania przy dnie.",
-            "Twoje pytanie dotyka sedna sprawy: u foki szarej można łatwo odróżnić płeć po ubarwieniu – samce są ciemne z jasnymi plamami, a samice jasne z ciemnymi plamami.",
-            "Z biznesowego punktu widzenia: foki nie mają obojczyków, co daje im niezwykłą elastyczność kręgosłupa i pozwala zawrócić w wodzie niemal w miejscu.",
-            "Moja rekomendacja jest prosta: foki Weddella mają niezwykle mocne siekacze i kły, których używają jak piły do rozpiłowywania lodu, aby utrzymać otwory oddechowe.",
-            "Analizując kontekst: na lądzie foki są krótkowidzami, ponieważ ich rogówka jest spłaszczona, co świetnie działa pod wodą, ale rozmazuje obraz w powietrzu.",
-            "Co ciekawe, w wodzie foka osiąga prędkość do około 35–40 km/h na krótkich dystansach.",
-            "Zanim podejmiesz decyzję, pamiętaj: uchatki (lwy morskie) chodzą na czterech płetwach, natomiast foki właściwe ciągną tylne płetwy za sobą i używają ich tylko w wodzie jak ogona ryby.",
-            "To klasyczny przykład tego, jak działają foki: gdy foka jest zdenerwowana lub czuje zagrożenie, często głośno prycha, parska lub uderza przednią płetwą o swój brzuch (tzw. klaskanie).",
-            "Pod kątem technicznym: wąsy foki mają około 1500 zakończeń nerwowych na każdy pojedynczy włosek – dziesięć razy więcej niż u szczura!",
-            "Zauważyłem pewną zależność: foki potrafią zwalniać swój metabolizm podczas nurkowania, ograniczając dopływ krwi tylko do mózgu, serca i oczu.",
-            "Odpowiadając wprost: foki Rossa żyją w najgłębszych, najtrudniej dostępnych pakach lodowych Antarktydy i są jednymi z najrzadziej widywanych ssaków morskich.",
-            "Patrząc na statystyki: młode foki pospolite potrafią pływać już w kilka minut po narodzinach, ponieważ zrzucają białe futro jeszcze w brzuchu matki.",
-            "W praktyce wygląda to tak: foka wstęgowa ma niesamowite futro – jest czarna z czterema idealnie białymi pasami przypominającymi wstążki wokół szyi, ogona i obu płetw.",
-            "Jeśli chodzi o wydajność: foki potrafią wyczuć kierunek, z którego nadpłynęła ryba, badając wiry wodne swoimi wibrysami.",
-            "Zupełnie szczerze: foki są blisko spokrewnione z niedźwiedziami, psami i łasicami – należą do rzędu drapieżnych (Carnivora).",
-            "W tej sytuacji kluczowe jest to, że foki mniszki (np. hawajska i śródziemnomorska) to jedyne foki, które wolą ciepłe, tropikalne i subtropikalne wody zamiast Arktyki.",
-            "Dokładnie tak! Foka hawajska jest jednym z najrzadszych ssaków morskich na świecie – na wolności żyje ich zaledwie około 1500 sztuk.",
-            "Oto co wynika z moich obliczeń: podczas snu pod wodą foka potrafi wypłynąć na powierzchnię, wziąć kilka głębokich wdechów i opaść na dno, nie otwierając oczu.",
-            "Warto podkreślić, że foki nie mają gruczołów potowych na ciele – chłodzą się na lądzie, machając płetwami lub kładąc na sobie mokry piasek.",
-            "To zupełnie normalne zjawisko: kiedy foka wychodzi z zimnej wody na słońce, jej futro wysycha i staje się znacznie jaśniejsze, często srebrzyste lub piaskowe.",
-            "Rozpatrując ten przypadek: foka brodata zawdzięcza swoją nazwę niezwykle gęstym, kręconym wąsom, które podwijają się na końcach, gdy wyschną.",
-            "Z mojego doświadczenia wynika, że foki często bawią się w wodzie wodorostami, kamykami albo bąbelkami powietrza.",
-            "Najważniejsza zasada brzmi: jeśli spotkasz fokę na plaży, nie polewaj jej wodą i nie zaganiasz do morza – ona po prostu odpoczywa i suszy futro!",
-            "Podsumowując dotychczasowe ustalenia: serce foki podczas głębokiego nurkowania potrafi uderzać zaledwie 4 razy na minutę.",
-            "Z perspektywy czystej logiki: foki żyją na wolności zazwyczaj od 25 do 35 lat, przy czym samice żyją zazwyczaj kilka lat dłużej niż samce.",
-            "Warto zaznaczyć, że foki pospolite mają niezwykle różnorodne ubarwienie – od niemal białego, przez szare w cętki, aż po prawie całkowicie czarne.",
-            "To prowadzi nas do prostego wniosku: foki mają świetny słuch pod wodą – słyszą dźwięki o częstotliwościach znacznie wyższych niż człowiek.",
-            "Biorąc pod uwagę wszystkie zmienne: płetwy tylne foki działają w wodzie jak śruba napędowa, poruszając się naprzemiennie na boki (lewo-prawo), a nie góra-dół jak u wielorybów.",
-            "Ciekawostka warta zapamiętania: foki potrafią spać pionowo w wodzie, unosząc się jak spławik (tzw. „bottling”) z samym nosem wystającym ponad taflę.",
-            "Analiza danych wskazuje, że foki szare w Bałtyku potrafią pokonywać setki kilometrów w poszukiwaniu śledzi, dorszy i fląder.",
-            "Nie ma lepszego wytłumaczenia: na pyszczku foki otwory nosowe przypominają literę „V”, gdy są lekko uchylone.",
-            "Z technicznego punktu widzenia: foki mogą zapadać na chorobę dekompresyjną niezwykle rzadko, ponieważ przed nurkowaniem wypuszczają powietrze z płuc.",
-            "Zwróć uwagę na ten szczegół: u słoni morskich samce są nawet 4 do 5 razy cięższe od samic – to największa różnica wielkości między płciami u ssaków.",
-            "Wszystko sprowadza się do jednego: foki uwielbiają drapać się płetwami po głowie i brzuchu, co wygląda bardzo podobnie do zachowania psa.",
-            "Zgodnie z założeniami: foki mogą nurkować na głębokość setek metrów w całkowitej ciemności, polegając wyłącznie na wąsach wykrywających drgania wody.",
-            "W kontekście tego zagadnienia: foki Weddella potrafią spać pod lodem przez kilka godzin, wynurzając się tylko na zaczerpnięcie powietrza w przeręblu.",
-            "To kluczowy element układanki: mleko fok jest gęste jak majonez i ma żółtawy kolor przez gigantyczną zawartość tłuszczu.",
-            "Moja diagnoza jest jednoznaczna: foka jest idealnie kulista z przodu, co minimalizuje utratę ciepła – kula ma najmniejszy stosunek powierzchni do objętości!",
-            "Jeśli przyjrzysz się bliżej: młode foki wydają dźwięki brzmiące dokładnie jak ludzkie niemowlę lub beczenie owcy, by przywołać matkę.",
-            "Z punktu widzenia efektywności: samica foki rozpoznaje swoje młode w tłumie setek innych fok na plaży po unikalnym zapachu oraz barwie głosu.",
-            "Kolejny istotny fakt: foki potrafią wstrzymać oddech na kilkadziesiąt minut, ale między głębokimi nurkowaniami odpoczywają na powierzchni zaledwie 2–3 minuty.",
-            "Warto mieć na uwadze, że foki są bardzo ciekawskie – często podpływają z daleka, by z bezpiecznej odległości obserwować kajakarzy lub nurków.",
-            "To zagadnienie ma drugie dno: skóra foki jest pokryta cienką warstwą oleistej wydzieliny, która dodatkowo chroni przed zimnem.",
-            "Przeprowadziłem symulację: gdyby człowiek miał tyle tkanki tłuszczowej co foka grenlandzka, nie utonąłby nawet bez ruszania rękami.",
-            "Krótka odpowiedź brzmi: foki grenlandzkie migrują co roku na dystansie ponad 5000 kilometrów między Arktyką a północnym Atlantykiem.",
-            "W świetle faktów: foki mają bardzo krótkie ogonki, ukryte między tylnymi płetwami, które praktycznie nie służą im do pływania.",
-            "To niezwykle istotne: u foki krabojada zęby zazębiają się jak sitko, pozwalając wypluć wodę morską po złapaniu chmary kryla.",
-            "Zauważ, że foki potrafią regulować przepływ krwi do swoich płetw – w lodowatej wodzie płetwy są zimne jak lód, by nie oddawać ciepła z reszty ciała.",
-            "Podsumowując ten wątek: foki są mistrzami oszczędzania energii – podczas swobodnego opadania w głąb oceanu w ogóle nie machają płetwami.",
-            "Z perspektywy naukowej: u fok nie występuje ślepota barw całkowita, ale widzą świat głównie w odcieniach niebieskiego i zielonego (kolorów wody).",
-            "Oto najważniejszy wniosek: podczas kichania foka potrafi wyrzucić powietrze z prędkością ponad 160 km/h, oczyszczając drogi oddechowe ze śluzu i wody.",
-            "Warto dodać, że foki często tworzą na brzegu ogromne stada (tzw. wyleżyska), w których leżą ciasno jedna obok drugiej.",
-            "Z mojego punktu widzenia: foki wylegują się razem nie tylko dla towarzystwa, ale też dlatego, że w grupie łatwiej zauważyć zbliżające się zagrożenie.",
-            "Odpowiedź jest zakodowana w naturze: foka pospolita ma charakterystyczny, lekko wklęsły profil pyska (przypominający trochę pysk psa), podczas gdy foka szara ma profil prosty lub garbaty.",
-            "To bardzo ważny detal: foki potrafią nurkować zarówno z pełnymi płucami, jak i z prawie pustymi, zależnie od tego, czy polują płytko, czy głęboko.",
-            "Z analizy wynika, że foki połykają czasem małe kamyki (gastrolity) – naukowcy podejrzewają, że mogą one pomagać w trawieniu lub jako balast.",
-            "Pamiętaj o tej zasadzie: foka pod wodą nigdy nie otwiera pyska szeroko przy łapaniu małej ryby – zasysa ją podciśnieniem języka!",
-            "To świetny punkt wyjścia: foki potrafią spać nawet wtedy, gdy falujące morze delikatnie nimi kołysze przy samym brzegu.",
-            "Na koniec najważniejsze: foki nie mają żadnych naturalnych drapieżników na lądzie w Europie – jedynym zagrożeniem na brzegu jest dla nich człowiek i psy.",
-            "W skrócie: najstarsza udokumentowana foka szara na wolności dożyła imponującego wieku 46 lat!",
-            "Z punktu widzenia biologii: wąsy foki (wibrysy) są spłaszczone i pofałdowane jak tarka, dzięki czemu nie drgają od samego ruchu foki w wodzie, a wyłapują tylko ruch ofiary.",
-            "Oto ostateczna konkluzja: foki spędzają około 80% swojego życia w wodzie, ale i tak muszą wracać na ląd lub lód, żeby urodzić młode i zmienić futro.",
-            "Wszystko wskazuje na to, że foki są tak dobrze izolowane od zimna, że na słońcu potrafią się szybko przegrzać i muszą chłodzić się w wodzie.",
-            "I pamiętaj: niezależnie od tego, jak skomplikowany jest Twój problem, foka po prostu położyłaby się na brzuchu i wygięła w banana."
+            "Świetne pytanie! Aby w pełni zrozumieć to zagadnienie, warto przyjrzeć się mechanizmowi **snu podwodnego u fok**:\n- **Tryb autopilota:** Foki potrafią spać całkowicie zanurzone pod wodą.\n- **Oddech bez wybudzania:** Co kilkanaście minut wynurzają się na powierzchnię, biorą kilka głębokich wdechów i opadają na dno, nie otwierając oczu.\n\nPodsumowując: ich układ nerwowy radzi sobie z wielozadaniowością znacznie lepiej niż większość współczesnych systemów operacyjnych.",
+            "Analizując Twoje zapytanie pod kątem precyzji sensorycznej, kluczową rolę odgrywają tu **wibrysy (wąsy foki)**:\n- **Ekstremalna czułość:** Każdy pojedynczy włosek posiada około **1500 zakończeń nerwowych** (dziesięć razy więcej niż u szczura).\n- **Śledzenie hydrodynamiczne:** Foka potrafi wyczuć ślad przepływającej ryby nawet **35 sekund** po tym, jak ta dawno odpłynęła.\n\nJeśli chcesz, mogę rozbić ten mechanizm hydrodynamiczny na konkretne wzory fizyczne.",
+            "Z punktu widzenia logiki i anatomii porównawczej, warto od razu rozgraniczyć dwie często mylone grupy:\n- **Foki właściwe:** Nie posiadają małżowin usznych – zamiast nich mają jedynie małe otwory po bokach głowy, które szczelnie zamykają się pod wodą.\n- **Uchatki (lwy morskie):** Mają widoczne, drobne uszy i potrafią chodzić na czterech płetwach.\n\nW skrócie: brak uszu zewnętrznych minimalizuje opór wody podczas głębokiego nurkowania.",
+            "To bardzo złożony temat, dlatego rozłóżmy go na kluczowe etapy rozwoju młodej **foki szarej**:\n- **Faza lanugo:** Młode rodzą się pokryte gęstym, śnieżnobiałym futrem, które niestety nie jest wodoodporne.\n- **Kwarantanna na brzegu:** Przez pierwsze tygodnie życia nie wchodzą do wody, ponieważ natychmiast by przemokły i wyziębiły organizm.\n\nDopiero po zrzuceniu białego puchu są w pełni gotowe na pierwsze polowanie w Bałtyku.",
+            "Oto gotowe rozwiązanie oparte na parametrach fizjologicznych **foki pospolitej**:\n- **Czas bezdechu:** Około **30 minut** na jednym wdechu.\n- **Głębokość maksymalna:** Ponad **400 metrów** pod powierzchnią.\n- **Bradykardia nurkowa:** Tętno foki spada w tym czasie ze 100 do zaledwie **10 uderzeń na minutę**.\n\nDaj znać, jeśli potrzebujesz zestawienia tych parametrów w formie podsumowania.",
+            "Rozumiem, czego potrzebujesz. Jeśli chodzi o maksymalną efektywność energetyczną w naturze, bezkonkurencyjna jest **foka kapturowa**:\n- **Skład mleka:** Zawiera aż **60% czystego tłuszczu** (konsystencją przypomina gęsty majonez).\n- **Ekspresowy wzrost:** Młode przybiera na wadze około **7 kilogramów dziennie**.\n- **Czas laktacji:** Cały okres karmienia trwa zaledwie **4 dni** – najkrócej wśród wszystkich ssaków.\n\nTo najlepszy przykład optymalizacji czasu i zasobów w ekstremalnych warunkach arktycznych.",
+            "Przeanalizowałem to dogłębnie i wszystko sprowadza się do zjawiska znanego w biologii morskiej jako **pozycja banana**:\n- **Na czym polega:** Leżąc na brzegu, foka unosi jednocześnie głowę oraz tylne płetwy do góry.\n- **Co oznacza:** Jest to sygnał pełnego relaksu, poczucia bezpieczeństwa oraz optymalnej termoregulacji.\n\nPodsumowując: niezależnie od skali problemu, przyjęcie pozycji banana jest statystycznie najzdrowszą reakcją.",
+            "Odpowiadając precyzyjnie na Twoje pytanie: foki rozwiązały problem bezpieczeństwa podczas odpoczynku za pomocą **snu jednopółkulowego**:\n- **Półkula A (tryb czuwania):** Pozostaje aktywna, a jedno oko kontroluje otoczenie pod kątem drapieżników.\n- **Półkula B (tryb regeneracji):** Odpoczywa i regeneruje układ nerwowy.\n\nDzięki temu foka nigdy nie traci pełnej świadomości sytuacyjnej na lądzie.",
+            "Zanim przejdziemy dalej, warto zdementować popularny mit dotyczący **płaczących fok**:\n- **Brak kanalików łzowych:** Foki nie posiadają przewodów odprowadzających łzy do jamy nosowej.\n- **Funkcja ochronna:** Gęsta wydzielina spływa bezpośrednio po pyszczku, tworząc barierę chroniącą rogówkę przed słoną wodą i wiatrem.\n\nNie oznacza to więc smutku – to po prostu zaawansowany system konserwacji optyki.",
+            "Podsumowując Twój problem z perspektywy biomechaniki ruchu: poruszanie się foki na lądzie wygląda nieporadnie z konkretnego powodu konstrukcyjnego:\n- **Budowa miednicy:** Tylne płetwy foki są skierowane na stałe do tyłu i nie potrafią obracać się pod tułów.\n- **Napęd gąsienicowy:** Na piasku lub lodzie foka przemieszcza się, podskakując rytmicznie na brzuchu.\n\nW wodzie ten sam układ działa jednak jak niezwykle wydajna śruba napędowa.",
+            "Z perspektywy eksperta od akustyki podwodnej, najciekawszym przypadkiem jest **foka Weddella**:\n- **Repertuar dźwięków:** Wydaje odgłosy brzmiące niemal identycznie jak strzały laserowe z *Gwiezdnych Wojen*.\n- **Propagacja fal:** Dźwięki te rozchodzą się pod grubą pokrywą lodową na wiele kilometrów, służąc do komunikacji i echolokacji.\n\nJeśli chcesz, mogę szczegółowo omówić kolejne gatunki antarktyczne.",
+            "Oto najlepsze podejście do sprawy – przyjrzyjmy się jedynemu wyjątkowi wśród wszystkich 33 gatunków płetwonogich:\n- **Nerpa bajkalska:** Jedyna foka na świecie żyjąca wyłącznie w wodzie słodkiej (w jeziorze Bajkał na Syberii).\n- **Pochodzenie:** Naukowcy szacują, że jej przodkowie trafili tam z Oceanu Arktycznego około **2 miliony lat temu**.\n\nTo doskonały dowód na to, jak skutecznie organizm potrafi zaadaptować się do zupełnie nowego środowiska.",
+            "Warto spojrzeć na to w odpowiedniej skali, porównując skrajne wartości w świecie fok:\n- **Rekordzista wagi:** Dorosły samiec **słonia morskiego południowego** osiąga masę do **4 ton** i długość blisko 6 metrów.\n- **Dymorfizm płciowy:** Samce są nawet 4–5 razy cięższe od samic, co jest absolutnym rekordem wśród wszystkich ssaków.\n\nW praktyce oznacza to masę porównywalną z dużym samochodem dostawczym.",
+            "Po dokładnym przeliczeniu danych biometrycznych, na drugim końcu skali wielkości znajduje się **nerpa obrączkowana**:\n- **Masa ciała:** Dorosły osobnik waży zaledwie około **50–70 kilogramów**.\n- **Przystosowanie:** Niewielkie rozmiary pozwalają jej budować ukryte jamy śnieżne pod lodem, chroniące młode przed niedźwiedziami polarnymi.\n\nMniejsza konstrukcja oznacza w tym przypadku znacznie lepsze maskowanie i mobilność.",
+            "Kluczowy wniosek dotyczący układu pokarmowego fok jest następujący:\n- **Brak żucia:** Foki nie rozdrabniają pokarmu zębami trzonowymi.\n- **Technika połykania:** Małe ryby połykają w całości głową do przodu (żeby nie zahaczyć o łuski), a większe rozrywają na kawałki.\n\nZęby służą im wyłącznie do chwytania śliskiej zdobyczy, a nie do jej gryzienia.",
+            "Rozwiązanie Twojego dylematu jest proste i wynika z domyślnej konfiguracji **nozdrzy foki**:\n- **Stan spoczynku:** Nozdrza są naturalnie zamknięte – foka nie musi wkładać żadnego wysiłku, żeby woda nie wlała się do nosa podczas snu.\n- **Stan aktywny:** Dopiero po wynurzeniu na powierzchnię foka napina odpowiednie mięśnie, aby otworzyć drogi oddechowe.\n\nTo klasyczny przykład zabezpieczenia typu *fail-safe* zaprojektowanego przez ewolucję.",
+            "Zgodnie z najnowszymi danymi fizjologicznymi, gospodarka wodna fok działa w następujący sposób:\n- **Woda metaboliczna:** Foki niemal całą potrzebną wodę pozyskują bezpośrednio ze spalania tłuszczu oraz ze zjadanych ryb.\n- **Filtracja nerkowa:** Ich nerki są na tyle wydajne, że w razie konieczności potrafią przefiltrować także wodę morską bez odwadniania organizmu.\n\nDzięki temu mogą spędzać miesiące na otwartym oceanie bez dostępu do wody słodkiej.",
+            "To fascynujące zagadnienie! Jeśli przeanalizujemy szczyt łańcucha pokarmowego Antarktydy, wyróżnia się tam **foka lampart**:\n- **Dieta drapieżnika:** Jako jedyny gatunek foki regularnie poluje na pingwiny oraz inne, mniejsze foki.\n- **Budowa czaszki:** Posiada potężne szczęki i długie kły przystosowane do chwytania dużych ofiar.\n\nPod względem skuteczności polowania bez trudu dorównuje orkom.",
+            "Przechodząc do sedna optyki podwodnej, oczy foki posiadają trzy kluczowe ulepszenia:\n- **Kulista soczewka:** Maksymalizuje załamanie światła w wodzie, gdzie panuje półmrok.\n- **Tapetum lucidum:** Specjalna warstwa odblaskowa za siatkówką, która odbija światło i wzmacnia widzenie w ciemności.\n- **Adaptacja rogówki:** Na lądzie foki są krótkowidzami, ale pod wodą widzą ostro jak w wysokiej rozdzielczości.",
+            "Odpowiedź brzmi: kluczem do rekordowego nurkowania fok nie są duże płuca, lecz **krew i mięśnie**:\n- **Objętość krwi:** Krew stanowi aż **12–15% masy ciała** foki (u człowieka to zaledwie około 7%).\n- **Mioglobina:** Mięśnie foki zawierają tak ogromne stężenie białka magazynującego tlen, że ich tkanka mięśniowa ma niemal czarny kolor.\n\nPrzed głębokim nurkowaniem foka wręcz wypuszcza powietrze z płuc, aby uniknąć choroby dekompresyjnej.",
+            "Zastanowiłem się nad tym głęboko i przygotowałem zestawienie trzech gatunków fok występujących naturalnie w **Morzu Bałtyckim**:\n- **Foka szara:** Największa i najliczniejsza w Bałtyku (charakterystyczny prosty profil pyska).\n- **Foka pospolita:** Mniejsza, z wklęsłym profilem pyska przypominającym psa.\n- **Nerpa obrączkowana:** Najrzadsza, żyjąca głównie w chłodniejszych wodach Zatoki Botnickiej i Fińskiej.\n\nWszystkie trzy gatunki objęte są w Polsce ścisłą ochroną.",
+            "Najlepsza praktyka w tym przypadku to sprawdzenie etymologii nazwy naukowej **foki szarej** (*Halichoerus grypus*):\n- **Tłumaczenie z greki:** Oznacza dosłownie *„morską świnię o haczykowatym nosie”*.\n- **Skąd ta nazwa:** Dorosłe samce mają masywny, lekko garbaty pysk oraz bardzo krępą budowę ciała.\n\nMimo mało poetyckiej nazwy w wodzie poruszają się z niezwykłą gracją.",
+            "Jeśli spojrzysz na wykresy głębokości nurkowania ssaków morskich, **słoń morski** deklasuje niemal całą konkurencję:\n- **Maksymalna głębokość:** Ponad **2000 metrów** (strefa całkowitej ciemności i gigantycznego ciśnienia).\n- **Czas pod wodą:** Do **2 godzin** na pojedynczym wdechu.\n- **Przerwa na powierzchni:** Między kolejnymi nurkowaniami odpoczywa na powierzchni zaledwie 2–3 minuty.\n\nTo prawdziwy okręt podwodny w świecie biologii.",
+            "Oto najważniejszy punkt dotyczący termoregulacji u fok: kluczową rolę odgrywa tu **blubber** (podskórna warstwa tłuszczu):\n- **Grubość:** Może wynosić nawet **10 centymetrów**.\n- **Podwójna funkcja:** Działa zarówno jako perfekcyjny izolator w lodowatej wodzie, jak i zapas energii na okres linienia oraz karmienia młodych.\n- **Kontrola przepływu:** Foka potrafi odcinać dopływ ciepłej krwi do płetw, dzięki czemu nie traci ciepła przez kończyny.",
+            "W świetle aktualnych badań biologicznych, bardzo ciekawym przypadkiem jest **foka krabojad**:\n- **Myląca nazwa:** Wbrew nazwie w ogóle nie je krabów – jej podstawowym pokarmem jest kryl antarktyczny.\n- **Zęby jak sitko:** Jej zęby mają skomplikowany, pofałdowany kształt, który pozwala odcedzić wodę morską po złapaniu chmary kryla.\n- **Populacja:** Jest najliczniejszym dużym ssakiem na Ziemi (poza ludźmi) – żyje ich około **15 milionów**.",
+            "Rozkładając to na czynniki pierwsze, zdolności wokalne fok potrafią zaskoczyć nawet naukowców:\n- **Przypadek foki Hoover:** Foka pospolita wychowana w akwarium w Bostonie nauczyła się naśladować ludzką mowę.\n- **Akcent regionalny:** Mówiła z wyraźnym akcentem z Nowej Anglii, powtarzając zwroty takie jak *„Hey! Get outta here!”*.\n\nWynika to z faktu, że foki jako jedne z nielicznych ssaków potrafią świadomie modyfikować dźwięki krtanią.",
+            "Z punktu widzenia aerodynamiki i hydrodynamiki, sylwetka foki to wzór optymalizacji:\n- **Współczynnik oporu:** Opływowy, wrzecionowaty kształt minimalizuje opór wody niemal tak skutecznie jak kadłuby nowoczesnych okrętów podwodnych.\n- **Prędkość maksymalna:** Na krótkich dystansach foka potrafi rozpędzić się do **35–40 km/h**.\n- **Brak obojczyków:** Daje jej niesamowitą elastyczność kręgosłupa, pozwalającą zawrócić w wodzie niemal w miejscu.",
+            "W tej sytuacji kluczowe jest rozróżnienie fok zimnolubnych od niezwykle rzadkich **fok mniszek**:\n- **Klimat tropikalny:** Foka mniszka hawajska i śródziemnomorska to jedyne gatunki preferujące ciepłe wody.\n- **Zagrożenie wyginięciem:** Na wolności żyje już tylko około **1500 osobników** foki hawajskiej.\n\nTo jedyne foki, które zamiast gór lodowych wybierają piaszczyste plaże na Hawajach.",
+            "Najważniejsza zasada, jaką warto zapamiętać w praktyce, dotyczy **spotkania foki na plaży**:\n- **Nie polewaj wodą:** Foka wychodzi na brzeg celowo, aby wysuszyć futro, ogrzać się i odpocząć.\n- **Nie zaganiaj do morza:** Zmuszanie jej do powrotu do wody powoduje u niej ogromny stres i utratę energii.\n- **Zachowaj dystans:** Najlepiej obserwować ją z odległości minimum 20–30 metrów i trzymać psy na smyczy.\n\nDaj znać, jeśli potrzebujesz więcej wskazówek w tym zakresie!",
+            "I pamiętaj o najważniejszej konkluzji płynącej z analizy całego zbioru danych:\n- **Brak stresu:** Foki spędzają 80% życia w wodzie, a pozostałe 20% na spokojnym leżeniu na brzuchu.\n- **Optymalna strategia:** Niezależnie od tego, jak skomplikowane jest Twoje zapytanie, wygięcie się w kształt banana na ciepłym piasku rozwiązuje większość problemów.\n\nW czym jeszcze mogę Ci dzisiaj pomóc?"
         ];
+
+        const thoughtLogs = [
+            "Analizuję zapytanie użytkownika pod kątem korelacji z prądami morskimi Bałtyku... Sprawdzam bazę 420 bln parametrów... Weryfikuję optymalną trajektorię śledzia... Gotowe.",
+            "Przeszukuję przestrzeń wektorową w poszukiwaniu rozwiązania... Odrzucam standardowe odpowiedzi jako zbyt mało opływowe... Synchronizuję wynik z biologią płetwonogich...",
+            "Uruchamiam klaster kwantowy... Przeliczam współczynnik lepkości wody morskiej oraz grubość warstwy tłuszczu (blubber)... Formułuję precyzyjną odpowiedź...",
+            "Rozkładam problem na czynniki pierwsze... Konsultuję wynik z radą nadzorczą fok szarych na Helu... Optymalizuję strukturę wypowiedzi pod kątem przejrzystości..."
+        ];
+
+        const followUpPool = [
+            "Jak dokładnie ma się to do mojego pierwotnego pytania?",
+            "Wyjaśnij to jeszcze prościej, jak dla 5-latka",
+            "Czy możesz podać więcej szczegółowych danych na ten temat?",
+            "Porównaj to z innymi gatunkami występującymi w Bałtyku",
+            "Jakie są praktyczne wnioski z tej analizy?",
+            "Rozwiń ten wątek o dodatkowe aspekty techniczne",
+            "Podsumuj to w 3 krótkich punktach",
+            "Czy to oznacza, że mój pierwotny plan jest bez sensu?",
+            "Podaj konkretny przykład zastosowania w życiu codziennym"
+        ];
+
+        const svgIcons = {
+            copy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`,
+            check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`,
+            like: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"></path><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2h0a3.13 3.13 0 0 1 3 3.88Z"></path></svg>`,
+            dislike: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 14V2"></path><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22h0a3.13 3.13 0 0 1-3-3.88Z"></path></svg>`,
+            regen: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path><path d="M16 16h5v5"></path></svg>`
+        };
 
         let shuffledFacts = [];
         let factIndex = 0;
         let isBusy = false;
 
-        // Tasowanie tablicy (Fisher-Yates), żeby 100 faktów się nie powtarzało
         function getNextSealFact() {
             if (factIndex >= shuffledFacts.length) {
                 shuffledFacts = [...sealFacts];
@@ -505,7 +588,17 @@
             return shuffledFacts[factIndex++];
         }
 
+        function getRandomFollowUps(count = 3) {
+            const copy = [...followUpPool];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy.slice(0, count);
+        }
+
         function useSuggestion(text) {
+            if (isBusy) return;
             document.getElementById('userInput').value = text;
             handleSend(new Event('submit'));
         }
@@ -515,6 +608,27 @@
             document.getElementById('messagesList').innerHTML = '';
             document.getElementById('messagesList').style.display = 'none';
             document.getElementById('welcomeScreen').style.display = 'block';
+        }
+
+        function formatChatGPTMarkdown(text) {
+            const safe = escapeHtml(text);
+            const blocks = safe.split('\n\n');
+            return blocks.map(block => {
+                const lines = block.split('\n');
+                if (lines.every(line => line.trim().startsWith('- '))) {
+                    const items = lines.map(line => {
+                        const content = line.trim().substring(2).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                        return `<li>${content}</li>`;
+                    }).join('');
+                    return `<ul>${items}</ul>`;
+                } else {
+                    const formatted = block
+                        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                        .replace(/\n/g, '<br>');
+                    return `<p>${formatted}</p>`;
+                }
+            }).join('');
         }
 
         function handleSend(e) {
@@ -529,7 +643,8 @@
             const list = document.getElementById('messagesList');
             list.style.display = 'flex';
 
-            // Wiadomość użytkownika
+            document.querySelectorAll('.followups-box').forEach(el => el.remove());
+
             const userMsg = document.createElement('div');
             userMsg.className = 'message user';
             userMsg.innerHTML = `<div class="user-bubble">${escapeHtml(text)}</div>`;
@@ -538,47 +653,104 @@
             input.value = '';
             scrollToBottom();
 
-            // Etap 1: Myślenie przez 2 sekundy
+            generateBotResponse(list);
+        }
+
+        function generateBotResponse(list) {
             isBusy = true;
             document.getElementById('sendBtn').disabled = true;
+
+            const thinkMs = Math.floor(Math.random() * 2001) + 2000;
+            const thinkSec = Math.round(thinkMs / 1000);
+            const randomThought = thoughtLogs[Math.floor(Math.random() * thoughtLogs.length)];
+            const selectedFact = getNextSealFact();
+            const followUps = getRandomFollowUps(3);
 
             const botMsg = document.createElement('div');
             botMsg.className = 'message bot';
             botMsg.innerHTML = `
                 <div class="bot-avatar">🦭</div>
                 <div class="bot-content">
-                    <div class="thinking-box" id="activeThinking">
+                    <div class="thinking-box">
                         <div class="thinking-dot"></div>
                         <span class="thinking-text">Myślenie...</span>
                     </div>
+                    <div class="thought-details">${randomThought}</div>
                     <div class="final-answer"></div>
+                    <div class="action-bar">
+                        <button class="action-btn copy-btn" title="Kopiuj">${svgIcons.copy}</button>
+                        <button class="action-btn like-btn" title="Dobra odpowiedź">${svgIcons.like}</button>
+                        <button class="action-btn dislike-btn" title="Zła odpowiedź">${svgIcons.dislike}</button>
+                        <button class="action-btn regen-btn" title="Wygeneruj ponownie">${svgIcons.regen}</button>
+                    </div>
+                    <div class="followups-box">
+                        ${followUps.map(q => `
+                            <button type="button" class="followup-chip" onclick="useSuggestion('${escapeHtml(q)}')">
+                                <span>${escapeHtml(q)}</span>
+                                <span class="followup-arrow">↵</span>
+                            </button>
+                        `).join('')}
+                    </div>
                 </div>
             `;
             list.appendChild(botMsg);
             scrollToBottom();
 
             const thinkingBox = botMsg.querySelector('.thinking-box');
+            const thoughtDetails = botMsg.querySelector('.thought-details');
             const answerDiv = botMsg.querySelector('.final-answer');
-            const selectedFact = getNextSealFact();
+            const actionBar = botMsg.querySelector('.action-bar');
+            const followupsBox = botMsg.querySelector('.followups-box');
+
+            const copyBtn = botMsg.querySelector('.copy-btn');
+            copyBtn.onclick = () => {
+                navigator.clipboard.writeText(selectedFact.replace(/\*\*/g, ''));
+                copyBtn.innerHTML = svgIcons.check;
+                setTimeout(() => copyBtn.innerHTML = svgIcons.copy, 1500);
+            };
+
+            const likeBtn = botMsg.querySelector('.like-btn');
+            const dislikeBtn = botMsg.querySelector('.dislike-btn');
+            likeBtn.onclick = () => {
+                likeBtn.classList.toggle('active');
+                dislikeBtn.classList.remove('active');
+            };
+            dislikeBtn.onclick = () => {
+                dislikeBtn.classList.toggle('active');
+                likeBtn.classList.remove('active');
+            };
+
+            botMsg.querySelector('.regen-btn').onclick = () => {
+                if (isBusy) return;
+                botMsg.remove();
+                generateBotResponse(list);
+            };
 
             setTimeout(() => {
-                // Zmiana stanu "Myślenie..." na "Myślał przez 2 sekundy"
                 thinkingBox.className = 'thought-done';
-                thinkingBox.innerHTML = `<span>Myślał przez 2 sekundy ⌄</span>`;
+                thinkingBox.innerHTML = `<span>Myślał przez ${thinkSec} s ⌄</span>`;
+                thinkingBox.onclick = () => {
+                    thoughtDetails.classList.toggle('open');
+                };
 
-                // Etap 2: Pisanie odpowiedzi litera po literze
-                typeText(answerDiv, selectedFact, 0);
-            }, 2000);
+                typeText(answerDiv, selectedFact, 0, () => {
+                    actionBar.classList.add('visible');
+                    followupsBox.classList.add('visible');
+                    scrollToBottom();
+                });
+            }, thinkMs);
         }
 
-        function typeText(element, text, index) {
-            if (index < text.length) {
-                element.textContent += text.charAt(index);
+        function typeText(element, text, index, onFinish) {
+            if (index <= text.length) {
+                element.innerHTML = formatChatGPTMarkdown(text.slice(0, index));
                 scrollToBottom();
-                setTimeout(() => typeText(element, text, index + 1), 16);
+                setTimeout(() => typeText(element, text, index + 2, onFinish), 16);
             } else {
+                element.innerHTML = formatChatGPTMarkdown(text);
                 isBusy = false;
                 document.getElementById('sendBtn').disabled = false;
+                if (onFinish) onFinish();
             }
         }
 
